@@ -24,8 +24,14 @@
 | procps-ng | `procps-ng 4.0.8-1` | `usr/bin/free.exe`、`pgrep.exe`、`pidof.exe`、`pkill.exe`、`pmap.exe`、`procps.exe`、`top.exe`、`uptime.exe`、`vmstat.exe`、`w.exe`、`watch.exe` |
 | psmisc | `psmisc 23.7-1` | `usr/bin/fuser.exe`、`killall.exe`、`prtstat.exe`、`pslog.exe`、`pstree.exe` |
 | zstd | `zstd 1.6.0-1` | `usr/bin/zstd.exe`、`usr/bin/unzstd.exe` |
+| zip | `zip 3.0-5` | `usr/bin/zip.exe`、`zipcloak.exe`、`zipnote.exe`、`zipsplit.exe` |
+| unzip | `unzip 6.0-7` | `usr/bin/unzip.exe`、`zipinfo.exe`、`funzip.exe` |
+| xz | `xz 5.8.5-1` | `usr/bin/xz.exe`、`unxz.exe`、`xzcat.exe`、`lzma.exe`、`unlzma.exe`、`lzcat.exe` |
+| bc | `bc 1.08.2-1` | `usr/bin/bc.exe`、`dc.exe` |
+| jq | `jq 1.8.2-1` + `oniguruma 6.9.10-3` | `usr/bin/jq.exe`、`msys-onig-5.dll` |
+| envsubst | `gettext 0.22.5-1` | `usr/bin/envsubst.exe` |
 | micro | 上游 `v2.0.15` | `usr/bin/micro.exe` |
-| 依赖库 | `libbsd 0.12.2-1`、`libxxhash 0.8.4-1` 等 | `usr/bin/msys-bsd-0.dll`、`msys-kafs-0.dll`、`msys-popt-0.dll`、`msys-proc2-1.dll`、`msys-xxhash-0.dll` |
+| 依赖库 | `libbsd 0.12.2-1`、`libxxhash 0.8.4-1` 等 | `usr/bin/msys-bsd-0.dll`、`msys-kafs-0.dll`、`msys-onig-5.dll`、`msys-popt-0.dll`、`msys-proc2-1.dll`、`msys-xxhash-0.dll` |
 
 ## 测试环境准备
 
@@ -154,6 +160,13 @@ killall -V
 micro -version
 zstd --version
 unzstd --version
+zip -v
+unzip -v
+xz --version
+bc --version
+dc --version
+jq --version
+envsubst --version
 sshd -V
 ```
 
@@ -166,6 +179,12 @@ sshd -V
 - zstd / unzstd：`v1.6.0`
 - procps-ng：`4.0.8`
 - psmisc：`23.7`
+- zip：`Zip 3.0`
+- unzip：`UnZip 6.00`
+- xz：`xz (XZ Utils) 5.8.5`
+- bc / dc：`bc 1.08.2` / `dc 1.5.2`
+- jq：`jq-1.8.2`
+- envsubst：`envsubst (GNU gettext-runtime) 0.22.5`
 - micro：`2.0.15`
 
 所有命令均应能正常启动并返回有效版本信息，不能出现 DLL 缺失或运行库版本不匹配错误。
@@ -196,6 +215,40 @@ echo "rsync copy OK"
 
 预期结果：输出 `rsync copy OK`，无报错。
 
+### 8. 基础脚本工具功能测试
+
+```bash
+# bc / dc
+[ "$(echo 'scale=2; 1/3' | bc)" = ".33" ] && echo "bc OK"
+[ "$(echo '2 3 + p' | dc)" = "5" ] && echo "dc OK"
+
+# jq / envsubst
+[ "$(echo '{"a":1,"b":[2,3]}' | jq -c '.b')" = '[2,3]' ] && echo "jq OK"
+[ "$(printf 'hello $NAME\n' | NAME=world envsubst)" = "hello world" ] && echo "envsubst OK"
+
+# zip / unzip
+rm -rf /tmp/archtest
+mkdir -p /tmp/archtest
+cd /tmp/archtest
+echo test > a.txt
+zip -q t.zip a.txt
+unzip -q t.zip -d out
+cmp a.txt out/a.txt && echo "zip/unzip OK"
+zipinfo -1 t.zip | grep -qx 'a.txt' && echo "zipinfo OK"
+
+# xz / tar -J
+cp a.txt b.txt
+xz -q b.txt && test ! -e b.txt
+unxz -q b.txt.xz && cmp a.txt b.txt && echo "xz roundtrip OK"
+tar -cJf t.tar.xz a.txt
+mkdir tout
+tar -xJf t.tar.xz -C tout && cmp a.txt tout/a.txt && echo "tar -J OK"
+cd /tmp
+rm -rf /tmp/archtest
+```
+
+预期结果：依次输出 `bc OK`、`dc OK`、`jq OK`、`envsubst OK`、`zip/unzip OK`、`zipinfo OK`、`xz roundtrip OK`、`tar -J OK`。
+
 ## 验收通过标准
 
 | 检查项 | 通过条件 |
@@ -206,7 +259,7 @@ echo "rsync copy OK"
 | 验证脚本 | `bash test/verify.sh` 所有项目 `[OK]` |
 | SSH 服务端 | `ssh-keygen -A` 与 `sshd -t` 返回 0 |
 | 工具启动 | 所有工具版本命令正常输出 |
-| 功能测试 | zstd 往返一致、rsync 本地复制一致 |
+| 功能测试 | zstd 往返一致、rsync 本地复制一致、zip/unzip 与 xz/tar -J 归档正常、bc/jq/envsubst 结果正确 |
 
 ## 已验证记录
 
@@ -226,3 +279,7 @@ echo "rsync copy OK"
 - 所有工具版本命令：正常执行，版本与上表一致
 - zstd 压缩/解压往返测试：通过
 - rsync 本地复制测试：通过
+- bc / dc 计算测试：通过
+- jq JSON 提取与 envsubst 模板替换测试：通过
+- zip/unzip、zipinfo 归档与解压测试：通过
+- xz 压缩/解压往返及 tar -J 测试：通过

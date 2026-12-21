@@ -112,11 +112,34 @@ usr/bin/msys-bsd-0.dll
 usr/bin/micro.exe
 ```
 
-### 其他
+### 压缩与归档 (Compression & Archive)
 
 ```text
-usr/bin/unzstd.exe
+usr/bin/zip.exe
+usr/bin/zipcloak.exe
+usr/bin/zipnote.exe
+usr/bin/zipsplit.exe
+usr/bin/unzip.exe
+usr/bin/zipinfo.exe
+usr/bin/funzip.exe
+usr/bin/xz.exe
+usr/bin/unxz.exe
+usr/bin/xzcat.exe
+usr/bin/lzma.exe
+usr/bin/unlzma.exe
+usr/bin/lzcat.exe
 usr/bin/zstd.exe
+usr/bin/unzstd.exe
+```
+
+### 基础脚本工具 (Scripting)
+
+```text
+usr/bin/bc.exe
+usr/bin/dc.exe
+usr/bin/jq.exe
+usr/bin/msys-onig-5.dll
+usr/bin/envsubst.exe
 ```
 
 ## 🚀 安装与使用

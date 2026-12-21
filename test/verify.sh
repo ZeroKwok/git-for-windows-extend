@@ -72,9 +72,17 @@ check_extension "watch" "-v"
 # micro
 check_extension "micro" "-version"
 
-# other
+# Compression & Archive
 check_extension "zstd" "-h"
 check_extension "unzstd" "-h"
+check_extension "zip" "-v"
+check_extension "unzip" "-v"
+check_extension "xz" "--version"
+
+# Basic scripting tools
+check_extension "bc" "--version"
+check_extension "jq" "--version"
+check_extension "envsubst" "--version"
 
 echo "--------------------------------------------------------"
 echo -e "${YELLOW}Verification Complete!${NC}"
