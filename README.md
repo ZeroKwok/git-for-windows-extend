@@ -5,7 +5,7 @@
 
 所有组件均提取自 [MSYS2](https://www.msys2.org/) 项目。
 
-**当前适配版本：** `Git-2.54.0-64-bit`
+**当前适配版本：** `Git-2.56.1.2-64-bit`
 
 ---
 
@@ -64,6 +64,7 @@ ssh-keygen -A
 ```text
 `-- usr
     |-- bin
+    |   |-- msys-popt-0.dll
     |   |-- msys-xxhash-0.dll
     |   |-- rsync-ssl
     |   `-- rsync.exe
@@ -78,21 +79,26 @@ ssh-keygen -A
 usr/bin/wget.exe
 usr/bin/nc.exe
 usr/bin/netcat.exe
-usr/bin/msys-md-0.dll
+usr/bin/msys-bsd-0.dll
 ```
 
 ### 系统/进程监视
 
-用于监视系统及其进程的实用程序来自 procps-ng
+用于监视系统及其进程的实用程序来自 procps-ng 与 psmisc
 
 ```text
 /usr/bin/free.exe
+/usr/bin/fuser.exe
+/usr/bin/killall.exe
 /usr/bin/msys-proc2-1.dll
 /usr/bin/pgrep.exe
 /usr/bin/pidof.exe
 /usr/bin/pkill.exe
 /usr/bin/pmap.exe
 /usr/bin/procps.exe
+/usr/bin/prtstat.exe
+/usr/bin/pslog.exe
+/usr/bin/pstree.exe
 /usr/bin/top.exe
 /usr/bin/uptime.exe
 /usr/bin/vmstat.exe
