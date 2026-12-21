@@ -123,6 +123,8 @@ usr/bin/zstd.exe
 
 将本仓库中的 `usr` 目录内容直接合并到 Git for Windows 的安装根目录（通常是 `C:\Program Files\Git`）。
 
+验收测试步骤见 [doc/acceptance-test.md](doc/acceptance-test.md)。
+
 ## 🔗 参考
 
 * [MSYS2 Packages](https://packages.msys2.org/queue)
