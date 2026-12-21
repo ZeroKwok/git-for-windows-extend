@@ -30,6 +30,8 @@
 | bc | `bc 1.08.2-1` | `usr/bin/bc.exe`、`dc.exe` |
 | jq | `jq 1.8.2-1` + `oniguruma 6.9.10-3` | `usr/bin/jq.exe`、`msys-onig-5.dll` |
 | envsubst | `gettext 0.22.5-1` | `usr/bin/envsubst.exe` |
+| flock | `util-linux 2.42.4-1` | `usr/bin/flock.exe` |
+| tree | `tree 2.3.2-1` | `usr/bin/tree.exe` |
 | micro | 上游 `v2.0.15` | `usr/bin/micro.exe` |
 | 依赖库 | `libbsd 0.12.2-1`、`libxxhash 0.8.4-1` 等 | `usr/bin/msys-bsd-0.dll`、`msys-kafs-0.dll`、`msys-onig-5.dll`、`msys-popt-0.dll`、`msys-proc2-1.dll`、`msys-xxhash-0.dll` |
 
@@ -167,6 +169,8 @@ bc --version
 dc --version
 jq --version
 envsubst --version
+flock --version
+tree --version
 sshd -V
 ```
 
@@ -185,6 +189,8 @@ sshd -V
 - bc / dc：`bc 1.08.2` / `dc 1.5.2`
 - jq：`jq-1.8.2`
 - envsubst：`envsubst (GNU gettext-runtime) 0.22.5`
+- flock：`flock from util-linux 2.42.4`
+- tree：`tree v2.3.2`
 - micro：`2.0.15`
 
 所有命令均应能正常启动并返回有效版本信息，不能出现 DLL 缺失或运行库版本不匹配错误。
@@ -249,6 +255,34 @@ rm -rf /tmp/archtest
 
 预期结果：依次输出 `bc OK`、`dc OK`、`jq OK`、`envsubst OK`、`zip/unzip OK`、`zipinfo OK`、`xz roundtrip OK`、`tar -J OK`。
 
+### 9. flock / tree 功能测试
+
+```bash
+# flock 互斥与自动释放
+LOCK=/tmp/git-bash-extend-flock.lock
+rm -f "$LOCK"
+( flock -x 9; sleep 2 ) 9>"$LOCK" &
+LOCK_PID=$!
+sleep 0.3
+if flock -n "$LOCK" true; then
+    echo "flock FAIL: lock was not held"
+else
+    echo "flock lock OK"
+fi
+wait "$LOCK_PID"
+flock -n "$LOCK" true && echo "flock release OK"
+
+# tree 输出检查
+rm -rf /tmp/treetest
+mkdir -p /tmp/treetest/sub
+echo a > /tmp/treetest/a.txt
+echo b > /tmp/treetest/sub/b.txt
+tree /tmp/treetest | grep -q 'a.txt' && tree /tmp/treetest | grep -q 'b.txt' && echo "tree OK"
+rm -rf /tmp/treetest
+```
+
+预期结果：输出 `flock lock OK`、`flock release OK`、`tree OK`。
+
 ## 验收通过标准
 
 | 检查项 | 通过条件 |
@@ -259,7 +293,7 @@ rm -rf /tmp/archtest
 | 验证脚本 | `bash test/verify.sh` 所有项目 `[OK]` |
 | SSH 服务端 | `ssh-keygen -A` 与 `sshd -t` 返回 0 |
 | 工具启动 | 所有工具版本命令正常输出 |
-| 功能测试 | zstd 往返一致、rsync 本地复制一致、zip/unzip 与 xz/tar -J 归档正常、bc/jq/envsubst 结果正确 |
+| 功能测试 | zstd 往返一致、rsync 本地复制一致、zip/unzip 与 xz/tar -J 归档正常、bc/jq/envsubst 结果正确、flock 互斥释放正常、tree 输出正常 |
 
 ## 已验证记录
 
@@ -283,3 +317,5 @@ rm -rf /tmp/archtest
 - jq JSON 提取与 envsubst 模板替换测试：通过
 - zip/unzip、zipinfo 归档与解压测试：通过
 - xz 压缩/解压往返及 tar -J 测试：通过
+- flock 互斥锁与自动释放测试：通过
+- tree 目录树输出测试：通过

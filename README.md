@@ -137,9 +137,16 @@ usr/bin/unzstd.exe
 ```text
 usr/bin/bc.exe
 usr/bin/dc.exe
+usr/bin/flock.exe
 usr/bin/jq.exe
 usr/bin/msys-onig-5.dll
 usr/bin/envsubst.exe
+```
+
+### 目录树 (tree)
+
+```text
+usr/bin/tree.exe
 ```
 
 ## 🚀 安装与使用

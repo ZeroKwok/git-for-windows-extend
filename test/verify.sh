@@ -81,8 +81,12 @@ check_extension "xz" "--version"
 
 # Basic scripting tools
 check_extension "bc" "--version"
+check_extension "flock" "--version"
 check_extension "jq" "--version"
 check_extension "envsubst" "--version"
+
+# Directory tree
+check_extension "tree" "--version"
 
 echo "--------------------------------------------------------"
 echo -e "${YELLOW}Verification Complete!${NC}"
